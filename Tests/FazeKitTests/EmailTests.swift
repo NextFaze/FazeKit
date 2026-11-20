@@ -74,4 +74,31 @@ final class EmailTests: XCTestCase {
             XCTAssertFalse(result.0, "🔥 Expectd valid result for \(validEmail)")
         }
     }
+
+    func testValidEmailAddress() throws {
+        let valid = [
+            "a@b.co",
+            "first.last+tag@example.com",
+            "someone@studio.design",
+            "someone@my.photography",
+            "someone@example.international",
+        ]
+        for email in valid {
+            XCTAssertTrue(ResourceUtils.isValidEmailAddress(email), "🔥 Expected valid: \(email)")
+            XCTAssertTrue(ResourceUtils.isValidEmailAddress(email, stricterFilter: false), "🔥 Expected valid (lax): \(email)")
+        }
+
+        let invalid = [
+            "",
+            "plainaddress",
+            "@example.com",
+            "someone@",
+            "someone@example",
+            "someone@example.c",
+            "some one@example.com",
+        ]
+        for email in invalid {
+            XCTAssertFalse(ResourceUtils.isValidEmailAddress(email), "🔥 Expected invalid: \(email)")
+        }
+    }
 }

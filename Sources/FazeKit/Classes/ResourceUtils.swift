@@ -110,7 +110,8 @@ public struct ResourceUtils {
     
     public static func isValidEmailAddress(_ emailAddress: String, stricterFilter: Bool = true) -> Bool {
         // Discussion http://blog.logichigh.com/2010/09/02/validating-an-e-mail-address/
-        let stricterFilterString = "[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,4}"
+        // The TLD has no upper length: `.photography` and `.international` are real.
+        let stricterFilterString = "[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"
         let laxString = ".+@.+\\.[A-Za-z]{2}[A-Za-z]*"
         let emailRegex = stricterFilter ? stricterFilterString : laxString
         let predicate = NSPredicate(format: "SELF MATCHES %@", emailRegex)
