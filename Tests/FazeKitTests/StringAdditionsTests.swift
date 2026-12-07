@@ -51,4 +51,12 @@ class StringAdditionsTests: XCTestCase {
         XCTAssertEqual("123.45.67.89".getMatches(ipRegex, options: []), ["123", "45", "67", "89"], "Got the wrong matches")
         XCTAssertEqual("500.45.67.89".getMatches(ipRegex, options: []), ["45", "67", "89"], "Got the wrong matches")
     }
+
+    // NSRegularExpression counts UTF-16 units, and an emoji is two of them.
+    func testRegexWithEmoji() {
+        let string = "👍👍 ok"
+        XCTAssertTrue(string.isMatch("ok$", options: []))
+        XCTAssertEqual(string.getMatches("o.", options: []), ["ok"])
+        XCTAssertEqual("🎉 a 🎉 b".getMatches("[ab]", options: []), ["a", "b"])
+    }
 }

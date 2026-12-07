@@ -60,7 +60,7 @@ public extension String {
     func isMatch(_ regex: String, options: NSRegularExpression.Options) -> Bool {
         do {
             let exp = try NSRegularExpression(pattern: regex, options: options)
-            return exp.numberOfMatches(in: self, options: [], range: NSMakeRange(0, self.count)) > 0
+            return exp.numberOfMatches(in: self, options: [], range: NSRange(location: 0, length: self.utf16.count)) > 0
         } catch {
             return false
         }
@@ -70,7 +70,7 @@ public extension String {
         do {
             let exp = try NSRegularExpression(pattern: regex, options: options)
             let nsString = self as NSString
-            let results = exp.matches(in: self, options: [], range: NSMakeRange(0, self.count))
+            let results = exp.matches(in: self, options: [], range: NSRange(location: 0, length: self.utf16.count))
             return results.map{nsString.substring(with: $0.range)}
         } catch {
             return []
