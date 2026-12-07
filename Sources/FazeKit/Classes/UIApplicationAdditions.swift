@@ -8,23 +8,7 @@
 import Foundation
 import UIKit
 
-private var activityCount: Int = 0
-
 public extension UIApplication {
-    static func incrementNetworkActivityIndicator() {
-        DispatchQueue.main.async {
-            activityCount += 1
-            self.shared.isNetworkActivityIndicatorVisible = true
-        }
-    }
-    
-    static func decrementNetworkActivityIndicator() {
-        DispatchQueue.main.async {
-            activityCount = max(0, activityCount - 1)
-            self.shared.isNetworkActivityIndicatorVisible = activityCount > 0
-        }
-    }
-    
     static var appVersionString: String {
         return Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
     }

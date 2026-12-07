@@ -17,11 +17,11 @@ view.left = 40.0
 
 device accessors:
 
-```
-UIDevice.is4Inch()
+```swift
+UIDevice.isPad()
 ```
 
-and operator overloads for `NSDate`:
+and operator overloads for `Date`:
 
 ```swift
 if oneDate < anotherDate {
