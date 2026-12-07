@@ -181,17 +181,17 @@ public func /(lhs: DateComponents, rhs: Double) -> DateComponents {
 }
 
 public func >(lhs: DateComponents, rhs: DateComponents) -> Bool {
-    return lhs.compare(rhs, includeSeconds: true, includeNanoseconds: true) == .orderedAscending
-}
-
-public func <(lhs: DateComponents, rhs: DateComponents) -> Bool {
     return lhs.compare(rhs, includeSeconds: true, includeNanoseconds: true) == .orderedDescending
 }
 
+public func <(lhs: DateComponents, rhs: DateComponents) -> Bool {
+    return lhs.compare(rhs, includeSeconds: true, includeNanoseconds: true) == .orderedAscending
+}
+
 public func >=(lhs: DateComponents, rhs: DateComponents) -> Bool {
-    return lhs.compare(rhs, includeSeconds: true, includeNanoseconds: true) != .orderedDescending
+    return lhs.compare(rhs, includeSeconds: true, includeNanoseconds: true) != .orderedAscending
 }
 
 public func <=(lhs: DateComponents, rhs: DateComponents) -> Bool {
-    return lhs.compare(rhs, includeSeconds: true, includeNanoseconds: true) != .orderedAscending
+    return lhs.compare(rhs, includeSeconds: true, includeNanoseconds: true) != .orderedDescending
 }
