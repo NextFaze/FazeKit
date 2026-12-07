@@ -24,4 +24,37 @@ class UIColorAdditionsTests: XCTestCase {
     func testEmptySourceIsBlack() {
         XCTAssertEqual(UIColor(source: "").hexStringRGB, "000000")
     }
+
+    func testHexStringRGB() {
+        XCTAssertEqual(UIColor(hexString: "#336699").hexStringRGB, "336699")
+        XCTAssertEqual(UIColor(hexString: "369").hexStringRGB, "336699")
+        XCTAssertEqual(UIColor(hexString: "ee4136").alphaInt, 255)
+    }
+
+    func testHexStringARGBRoundTrip() {
+        let color = UIColor(hexString: "#80336699")
+        XCTAssertEqual(color.hexStringARGB, "80336699")
+        XCTAssertEqual(color.alphaInt, 128)
+        XCTAssertEqual(UIColor(hexString: color.htmlStringARGB).hexStringARGB, "80336699")
+        XCTAssertEqual(UIColor(hexString: "8369").hexStringARGB, "88336699")
+    }
+
+    func testHexStringAlphaParameterMultipliesHexAlpha() {
+        XCTAssertEqual(UIColor(hexString: "336699", alpha: 0.5).alphaInt, 128)
+        XCTAssertEqual(UIColor(hexString: "80336699", alpha: 0.5).alphaInt, 64)
+    }
+
+    func testIntComponentsRound() {
+        let color = UIColor(red: 0.999, green: 0.5, blue: 0.001, alpha: 1)
+        XCTAssertEqual(color.redInt, 255)
+        XCTAssertEqual(color.greenInt, 128)
+        XCTAssertEqual(color.blueInt, 0)
+        XCTAssertEqual(color.alphaInt, 255)
+    }
+
+    func testIntComponentsClampExtendedRange() {
+        let color = UIColor(red: 1.2, green: -0.2, blue: 0.5, alpha: 1)
+        XCTAssertEqual(color.redInt, 255)
+        XCTAssertEqual(color.greenInt, 0)
+    }
 }

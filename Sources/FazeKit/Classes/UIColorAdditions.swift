@@ -24,27 +24,19 @@ import UIKit
 
 public extension UIColor {
     var redInt: Int {
-        var red: CGFloat = 0
-        self.getRed(&red, green: nil, blue: nil, alpha: nil)
-        return Int(red * 255)
+        return self.rgbaInt.r
     }
     
     var greenInt: Int {
-        var green: CGFloat = 0
-        self.getRed(nil, green: &green, blue: nil, alpha: nil)
-        return Int(green * 255)
+        return self.rgbaInt.g
     }
     
     var blueInt: Int {
-        var blue: CGFloat = 0
-        self.getRed(nil, green: nil, blue: &blue, alpha: nil)
-        return Int(blue * 255)
+        return self.rgbaInt.b
     }
     
     var alphaInt: Int {
-        var alpha: CGFloat = 0
-        self.getRed(nil, green: nil, blue: nil, alpha: &alpha)
-        return Int(alpha * 255)
+        return self.rgbaInt.a
     }
     
     var rgba: (r: CGFloat, g: CGFloat, b: CGFloat, a: CGFloat) {
@@ -53,31 +45,43 @@ public extension UIColor {
         return (red, green, blue, alpha)
     }
     
+    /// Components from 0 to 255. Values are rounded, and extended-range values are clamped.
     var rgbaInt: (r: Int, g: Int, b: Int, a: Int) {
-        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
-        guard self.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return (0, 0, 0, 0) }
-        return (Int(red * 255), Int(green * 255), Int(blue * 255), Int(alpha * 255))
+        let rgba = self.rgba
+        return (UIColor.byte(rgba.r), UIColor.byte(rgba.g), UIColor.byte(rgba.b), UIColor.byte(rgba.a))
+    }
+    
+    private static func byte(_ component: CGFloat) -> Int {
+        return Int((min(max(component, 0), 1) * 255).rounded())
     }
     
     convenience init(redInt: Int, greenInt: Int, blueInt: Int, alpha: CGFloat) {
         self.init(red: CGFloat(redInt)/255.0, green: CGFloat(greenInt)/255.0, blue: CGFloat(blueInt)/255.0, alpha: alpha)
     }
     
+    /// Creates a color from a hex string, with or without a leading "#".
+    ///
+    /// Accepts RGB, ARGB, RRGGBB and AARRGGBB, the same order as `hexStringARGB`.
+    /// The `alpha` value multiplies the alpha in the string.
     // adapted from: https://gist.github.com/arshad/de147c42d7b3063ef7bc
     convenience init(hexString: String, alpha: Double = 1.0) {
         let hex = hexString.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
         var int = UInt64()
         Scanner(string: hex).scanHexInt64(&int)
-        let r, g, b: UInt64
+        let a, r, g, b: UInt64
         switch hex.count {
         case 3: // RGB (12-bit)
-            (r, g, b) = ((int >> 8) * 17, (int >> 4 & 0xF) * 17, (int & 0xF) * 17)
+            (a, r, g, b) = (255, (int >> 8) * 17, (int >> 4 & 0xF) * 17, (int & 0xF) * 17)
+        case 4: // ARGB (16-bit)
+            (a, r, g, b) = ((int >> 12) * 17, (int >> 8 & 0xF) * 17, (int >> 4 & 0xF) * 17, (int & 0xF) * 17)
         case 6: // RGB (24-bit)
-            (r, g, b) = (int >> 16, int >> 8 & 0xFF, int & 0xFF)
+            (a, r, g, b) = (255, int >> 16, int >> 8 & 0xFF, int & 0xFF)
+        case 8: // ARGB (32-bit)
+            (a, r, g, b) = (int >> 24, int >> 16 & 0xFF, int >> 8 & 0xFF, int & 0xFF)
         default:
-            (r, g, b) = (1, 1, 0)
+            (a, r, g, b) = (255, 1, 1, 0)
         }
-        self.init(red: CGFloat(r) / 255, green: CGFloat(g) / 255, blue: CGFloat(b) / 255, alpha: CGFloat(255 * alpha) / 255)
+        self.init(red: CGFloat(r) / 255, green: CGFloat(g) / 255, blue: CGFloat(b) / 255, alpha: CGFloat(a) / 255 * CGFloat(alpha))
     }
     
     var hexStringRGB: String {
