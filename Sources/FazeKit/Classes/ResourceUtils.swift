@@ -46,51 +46,6 @@ public struct ResourceUtils {
         return FileType(extension: ext)
     }
     
-    public static var documentPath: String? {
-        let paths = NSSearchPathForDirectoriesInDomains(.libraryDirectory, .userDomainMask, true)
-        return paths.first
-    }
-    
-    public static var imagesPath: String? {
-        guard let documentsDirectory = self.documentPath else { return nil }
-        (documentsDirectory as NSString).appendingPathComponent("photos")
-        try? FileManager.default.createDirectory(atPath: documentsDirectory, withIntermediateDirectories: true, attributes: nil)
-        return documentsDirectory
-    }
-    
-    public static func saveImage(_ image: UIImage, filename: String) {
-        guard let docPath = self.imagesPath else { return }
-        let filePath = (docPath as NSString).appendingPathComponent(filename)
-        switch self.determineFileType(filename: filename) {
-        case .png:
-            try? image.pngData()?.write(to: URL(fileURLWithPath: filePath), options: .atomicWrite)
-        case .jpg:
-            try? image.jpegData(compressionQuality: 1)?.write(to: URL(fileURLWithPath: filePath), options: .atomicWrite)
-        default:
-            print("Image save failed, use PNG or JPG")
-        }
-    }
-    
-    public static func loadImage(filename: String) -> UIImage? {
-        guard let imagesPath = self.imagesPath else { return nil }
-        let fullImagePath = (imagesPath as NSString).appendingPathComponent(filename)
-        return UIImage(contentsOfFile: fullImagePath)
-    }
-    
-    @discardableResult
-    public static func deleteImage(filename: String) -> Bool {
-        guard let imagesPath = self.imagesPath else { return false }
-        let filePath = (imagesPath as NSString).appendingPathComponent(filename)
-        
-        do {
-            try FileManager.default.removeItem(atPath: filePath)
-            return true
-        } catch {
-            print(error)
-        }
-        return false
-    }
-    
     public static func fileExistsInMainBundle(_ filename: String, ofType fileExtension: String) -> Bool {
         return Bundle.main.path(forResource: filename, ofType: fileExtension) != nil
     }
