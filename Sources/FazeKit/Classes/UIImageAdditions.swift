@@ -30,17 +30,10 @@ import CoreGraphics
 public extension UIImage {
     static func coloredImage(color: UIColor, size: CGSize? = nil) -> UIImage? {
         let size = size ?? CGSize(width: 1.0, height: 1.0)
-        
-        UIGraphicsBeginImageContext(size)
-        guard let currentContext = UIGraphicsGetCurrentContext() else { return nil }
-        
-        currentContext.setFillColor(color.cgColor)
-        currentContext.fill(CGRect(x: 0, y: 0, width: size.width, height: size.height))
-        
-        let image = UIGraphicsGetImageFromCurrentImageContext()
-        UIGraphicsEndImageContext()
-        
-        return image
+        return UIImage.usingContext(size: size) { context in
+            context.setFillColor(color.cgColor)
+            context.fill(CGRect(origin: .zero, size: size))
+        }
     }
     
     @available(*, deprecated, message: "Use resizedImage(newSize:, quality:) instead")

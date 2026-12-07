@@ -6,25 +6,16 @@
 //
 
 import Foundation
-import CommonCrypto
+import CryptoKit
 
 public extension Data {
+    /// Returns the MD5 digest as a lowercase hex string. MD5 is not secure: do not use it for security.
     func md5() -> String {
-        let digestLen = Int(CC_MD5_DIGEST_LENGTH)
-        var digest = [UInt8](repeating: 0, count: digestLen)
-        let count = self.count
-        self.withUnsafeBytes { bytes -> Void in
-            CC_MD5(bytes, CC_LONG(count), &digest)
-        }
-        let hash = NSMutableString()
-        digest.forEach { hash.appendFormat("%02x", $0) }
-        return String(format: hash as String)
+        return Insecure.MD5.hash(data: self).map { String(format: "%02x", $0) }.joined()
     }
     
     func hex() -> String {
-        let str = NSMutableString()
-        self.forEach { str.appendFormat("%02x", $0) }
-        return String(format: str as String)
+        return self.map { String(format: "%02x", $0) }.joined()
     }
 }
 
