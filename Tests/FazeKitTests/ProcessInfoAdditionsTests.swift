@@ -60,4 +60,18 @@ class ProcessInfoAdditionsTests: XCTestCase {
         XCTAssertTrue(osVersion > (8, 0), "'> (major, minor)' failed")
         XCTAssertTrue(osVersion > (8, 1, 1), "'> (major, minor, patch)' failed")
     }
+
+    func testOperatingSystemVersionComparesHigherFieldsFirst() {
+        let osVersion = OperatingSystemVersion(majorVersion: 13, minorVersion: 9, patchVersion: 9)
+        XCTAssertTrue(osVersion < (14, 0, 0))
+        XCTAssertFalse(osVersion > (14, 0, 0))
+        XCTAssertFalse(osVersion >= (14, 0, 0))
+        XCTAssertTrue(osVersion <= (14, 0, 0))
+        XCTAssertTrue(osVersion < (14, 0))
+        XCTAssertFalse(osVersion > (14, 0))
+        XCTAssertTrue(osVersion > (12, 10, 10))
+        XCTAssertFalse(osVersion < (12, 10, 10))
+        XCTAssertTrue(osVersion > (12, 10))
+        XCTAssertFalse(osVersion < (12, 10))
+    }
 }

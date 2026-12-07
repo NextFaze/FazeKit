@@ -21,74 +21,93 @@
 
 import Foundation
 
+private func compareVersion(_ lhs: [Int], _ rhs: [Int]) -> ComparisonResult {
+    for (l, r) in zip(lhs, rhs) where l != r {
+        return l < r ? .orderedAscending : .orderedDescending
+    }
+    return .orderedSame
+}
+
+private func compare(_ lhs: OperatingSystemVersion, _ rhs: (Int, Int, Int)) -> ComparisonResult {
+    return compareVersion([lhs.majorVersion, lhs.minorVersion, lhs.patchVersion], [rhs.0, rhs.1, rhs.2])
+}
+
+private func compare(_ lhs: OperatingSystemVersion, _ rhs: (Int, Int)) -> ComparisonResult {
+    return compareVersion([lhs.majorVersion, lhs.minorVersion], [rhs.0, rhs.1])
+}
+
+private func compare(_ lhs: OperatingSystemVersion, _ rhs: Int) -> ComparisonResult {
+    return compareVersion([lhs.majorVersion], [rhs])
+}
+
 public func ==(lhs: OperatingSystemVersion, rhs: (Int, Int, Int)) -> Bool {
-    return lhs.majorVersion == rhs.0 && lhs.minorVersion == rhs.1 && lhs.patchVersion == rhs.2
+    return compare(lhs, rhs) == .orderedSame
 }
 
 public func !=(lhs: OperatingSystemVersion, rhs: (Int, Int, Int)) -> Bool {
-    return lhs.majorVersion != rhs.0 || lhs.minorVersion != rhs.1 || lhs.patchVersion != rhs.2
+    return compare(lhs, rhs) != .orderedSame
 }
 
 public func >(lhs: OperatingSystemVersion, rhs: (Int, Int, Int)) -> Bool {
-    return lhs.majorVersion > rhs.0 || lhs.minorVersion > rhs.1 || lhs.patchVersion > rhs.2
+    return compare(lhs, rhs) == .orderedDescending
 }
 
 public func <(lhs: OperatingSystemVersion, rhs: (Int, Int, Int)) -> Bool {
-    return lhs.majorVersion < rhs.0 || lhs.minorVersion < rhs.1 || lhs.patchVersion < rhs.2
+    return compare(lhs, rhs) == .orderedAscending
 }
 
 public func >=(lhs: OperatingSystemVersion, rhs: (Int, Int, Int)) -> Bool {
-    return !(lhs < rhs)
+    return compare(lhs, rhs) != .orderedAscending
 }
 
 public func <=(lhs: OperatingSystemVersion, rhs: (Int, Int, Int)) -> Bool {
-    return !(lhs > rhs)
+    return compare(lhs, rhs) != .orderedDescending
 }
 
 public func ==(lhs: OperatingSystemVersion, rhs: (Int, Int)) -> Bool {
-    return lhs.majorVersion == rhs.0 && lhs.minorVersion == rhs.1
+    return compare(lhs, rhs) == .orderedSame
 }
 
 public func !=(lhs: OperatingSystemVersion, rhs: (Int, Int)) -> Bool {
-    return lhs.majorVersion != rhs.0 || lhs.minorVersion != rhs.1
+    return compare(lhs, rhs) != .orderedSame
 }
 
 public func >(lhs: OperatingSystemVersion, rhs: (Int, Int)) -> Bool {
-    return lhs.majorVersion > rhs.0 || lhs.minorVersion > rhs.1
+    return compare(lhs, rhs) == .orderedDescending
 }
 
 public func <(lhs: OperatingSystemVersion, rhs: (Int, Int)) -> Bool {
-    return lhs.majorVersion < rhs.0 || lhs.minorVersion < rhs.1
+    return compare(lhs, rhs) == .orderedAscending
 }
 
 public func >=(lhs: OperatingSystemVersion, rhs: (Int, Int)) -> Bool {
-    return !(lhs < rhs)
+    return compare(lhs, rhs) != .orderedAscending
 }
 
 public func <=(lhs: OperatingSystemVersion, rhs: (Int, Int)) -> Bool {
-    return !(lhs > rhs)
+    return compare(lhs, rhs) != .orderedDescending
 }
 
 public func ==(lhs: OperatingSystemVersion, rhs: Int) -> Bool {
-    return lhs.majorVersion == rhs
+    return compare(lhs, rhs) == .orderedSame
 }
 
 public func !=(lhs: OperatingSystemVersion, rhs: Int) -> Bool {
-    return lhs.majorVersion != rhs
+    return compare(lhs, rhs) != .orderedSame
 }
 
 public func >(lhs: OperatingSystemVersion, rhs: Int) -> Bool {
-    return lhs.majorVersion > rhs
+    return compare(lhs, rhs) == .orderedDescending
 }
 
 public func <(lhs: OperatingSystemVersion, rhs: Int) -> Bool {
-    return lhs.majorVersion < rhs
+    return compare(lhs, rhs) == .orderedAscending
 }
 
 public func >=(lhs: OperatingSystemVersion, rhs: Int) -> Bool {
-    return !(lhs < rhs)
+    return compare(lhs, rhs) != .orderedAscending
 }
 
 public func <=(lhs: OperatingSystemVersion, rhs: Int) -> Bool {
-    return !(lhs > rhs)
+    return compare(lhs, rhs) != .orderedDescending
 }
