@@ -59,8 +59,8 @@ public extension UIImage {
         @available(iOS 5, *)
         public static func checkerboard(inputCenter: CGPoint = CGPoint(x: 150.0, y: 150.0), inputColor0: UIColor, inputColor1: UIColor, inputWidth: Float = 80, inputSharpness: Float = 1) -> UIImage? {
             return CIFilter.checkerboardGenerator(inputCenter: CIVector(cgPoint: inputCenter),
-                                                  inputColor0: inputColor0.ciColor,
-                                                  inputColor1: inputColor1.ciColor,
+                                                  inputColor0: CIColor(color: inputColor0),
+                                                  inputColor1: CIColor(color: inputColor1),
                                                   inputWidth: inputWidth as NSNumber,
                                                   inputSharpness: inputSharpness as NSNumber)?.outputUIImage
         }
@@ -74,14 +74,14 @@ public extension UIImage {
         
         @available(iOS 5, *)
         public static func constantColor(inputColor: UIColor) -> UIImage? {
-            return CIFilter.constantColorGenerator(inputColor: inputColor.ciColor)?.outputUIImage
+            return CIFilter.constantColorGenerator(inputColor: CIColor(color: inputColor))?.outputUIImage
         }
         
         @available(iOS 5, *)
         public static func gaussianGradient(inputCenter: CGPoint = CGPoint(x: 150.0, y: 150.0), inputColor0: UIColor, inputColor1: UIColor, inputRadius: Float = 300) -> UIImage? {
             return CIFilter.gaussianGradient(inputCenter: CIVector(cgPoint: inputCenter),
-                                             inputColor0: inputColor0.ciColor,
-                                             inputColor1: inputColor1.ciColor,
+                                             inputColor0: CIColor(color: inputColor0),
+                                             inputColor1: CIColor(color: inputColor1),
                                              inputRadius: inputRadius as NSNumber)?.outputUIImage
         }
         
@@ -104,7 +104,7 @@ public extension UIImage {
                                           inputStriationContrast: Float = 1,
                                           inputTime: Float = 0) -> UIImage? {
             return CIFilter.lenticularHaloGenerator(inputCenter: CIVector(cgPoint: inputCenter),
-                                                    inputColor: inputColor.ciColor,
+                                                    inputColor: CIColor(color: inputColor),
                                                     inputHaloRadius: inputHaloRadius as NSNumber,
                                                     inputHaloWidth: inputHaloWidth as NSNumber,
                                                     inputHaloOverlap: inputHaloOverlap as NSNumber,
@@ -117,8 +117,8 @@ public extension UIImage {
         public static func linearGradient(inputPoint0: CGPoint = CGPoint(x: 0.0, y: 0.0), inputPoint1: CGPoint = CGPoint(x: 200.0, y: 200.0), inputColor0: UIColor, inputColor1: UIColor) -> UIImage? {
             return CIFilter.linearGradient(inputPoint0: CIVector(cgPoint: inputPoint0),
                                            inputPoint1: CIVector(cgPoint: inputPoint1),
-                                           inputColor0: inputColor0.ciColor,
-                                           inputColor1: inputColor1.ciColor)?.outputUIImage
+                                           inputColor0: CIColor(color: inputColor0),
+                                           inputColor1: CIColor(color: inputColor1))?.outputUIImage
         }
         
         public enum PDF417Compaction {
@@ -175,8 +175,8 @@ public extension UIImage {
             return CIFilter.radialGradient(inputCenter: CIVector(cgPoint: inputCenter),
                                            inputRadius0: inputRadius0 as NSNumber,
                                            inputRadius1: inputRadius1 as NSNumber,
-                                           inputColor0: inputColor0.ciColor,
-                                           inputColor1: inputColor1.ciColor)?.outputUIImage
+                                           inputColor0: CIColor(color: inputColor0),
+                                           inputColor1: CIColor(color: inputColor1))?.outputUIImage
         }
         
         @available(iOS 6, *)
@@ -188,8 +188,8 @@ public extension UIImage {
         public static func smoothLinearGradient(inputPoint0: CGPoint = CGPoint(x: 0.0, y: 0.0), inputPoint1: CGPoint = CGPoint(x: 200.0, y: 200.0), inputColor0: UIColor, inputColor1: UIColor) -> UIImage? {
             return CIFilter.smoothLinearGradient(inputPoint0: CIVector(cgPoint: inputPoint0),
                                                  inputPoint1: CIVector(cgPoint: inputPoint1),
-                                                 inputColor0: inputColor0.ciColor,
-                                                 inputColor1: inputColor1.ciColor)?.outputUIImage
+                                                 inputColor0: CIColor(color: inputColor0),
+                                                 inputColor1: CIColor(color: inputColor1))?.outputUIImage
         }
         
         @available(iOS 6, *)
@@ -202,7 +202,7 @@ public extension UIImage {
                                      inputCrossWidth: Float = 2.5,
                                      inputEpsilon: Float = -2) -> UIImage? {
             return CIFilter.starShineGenerator(inputCenter: CIVector(cgPoint: inputCenter),
-                                               inputColor: inputColor.ciColor,
+                                               inputColor: CIColor(color: inputColor),
                                                inputRadius: inputRadius as NSNumber,
                                                inputCrossScale: inputCrossScale as NSNumber,
                                                inputCrossAngle: inputCrossAngle as NSNumber,
@@ -214,8 +214,8 @@ public extension UIImage {
         @available(iOS 5, *)
         public static func stripes(inputCenter: CGPoint = CGPoint(x: 150.0, y: 150.0), inputColor0: UIColor, inputColor1: UIColor, inputWidth: Float = 80, inputSharpness: Float = 1) -> UIImage? {
             return CIFilter.stripesGenerator(inputCenter: CIVector(cgPoint: inputCenter),
-                                             inputColor0: inputColor0.ciColor,
-                                             inputColor1: inputColor1.ciColor,
+                                             inputColor0: CIColor(color: inputColor0),
+                                             inputColor1: CIColor(color: inputColor1),
                                              inputWidth: inputWidth as NSNumber,
                                              inputSharpness: inputSharpness as NSNumber)?.outputUIImage
         }
@@ -229,7 +229,7 @@ public extension UIImage {
                                     inputStriationContrast: Float = 1.375,
                                     inputTime: Float = 0) -> UIImage? {
             return CIFilter.sunbeamsGenerator(inputCenter: CIVector(cgPoint: inputCenter),
-                                              inputColor: inputColor.ciColor,
+                                              inputColor: CIColor(color: inputColor),
                                               inputSunRadius: inputSunRadius as NSNumber,
                                               inputMaxStriationRadius: inputMaxStriationRadius as NSNumber,
                                               inputStriationStrength: inputStriationStrength as NSNumber,
@@ -573,7 +573,7 @@ public struct ImageFilters {
     @available(iOS 5, *)
     public func colorMonochrome(inputColor: UIColor = .white, inputIntensity: Float = 1) -> UIImage? {
         guard let inputImage = self.image.ciImage else { return nil }
-        return CIFilter.colorMonochrome(inputImage: inputImage, inputColor: inputColor.ciColor, inputIntensity: inputIntensity as NSNumber)?.outputUIImage
+        return CIFilter.colorMonochrome(inputImage: inputImage, inputColor: CIColor(color: inputColor), inputIntensity: inputIntensity as NSNumber)?.outputUIImage
     }
     
     @available(iOS 7, *)
@@ -649,7 +649,7 @@ public struct ImageFilters {
         return CIFilter.copyMachineTransition(inputImage: inputImage,
                                               inputTargetImage: inputTargetImage,
                                               inputExtent: CIVector(cgRect: inputExtent),
-                                              inputColor: inputColor.ciColor,
+                                              inputColor: CIColor(color: inputColor),
                                               inputTime: inputTime as NSNumber,
                                               inputAngle: inputAngle as NSNumber,
                                               inputWidth: inputWidth as NSNumber,
@@ -853,7 +853,7 @@ public struct ImageFilters {
     @available(iOS 5, *)
     public func falseColor(inputColor0: UIColor, inputColor1: UIColor) -> UIImage? {
         guard let inputImage = self.image.ciImage else { return nil }
-        return CIFilter.falseColor(inputImage: inputImage, inputColor0: inputColor0.ciColor, inputColor1: inputColor1.ciColor)?.outputUIImage
+        return CIFilter.falseColor(inputImage: inputImage, inputColor0: CIColor(color: inputColor0), inputColor1: CIColor(color: inputColor1))?.outputUIImage
     }
     
     @available(iOS 6, *)
@@ -871,7 +871,7 @@ public struct ImageFilters {
                                         inputTargetImage: inputTargetImage,
                                         inputCenter: CIVector(cgPoint: inputCenter),
                                         inputExtent: CIVector(cgRect: inputExtent),
-                                        inputColor: inputColor.ciColor,
+                                        inputColor: CIColor(color: inputColor),
                                         inputTime: inputTime as NSNumber,
                                         inputMaxStriationRadius: inputMaxStriationRadius as NSNumber,
                                         inputStriationStrength: inputStriationStrength as NSNumber,
@@ -1549,16 +1549,16 @@ public struct ImageFilters {
                           inputContrast3: Float = 0.99) -> UIImage? {
         guard let inputImage = self.image.ciImage else { return nil }
         return CIFilter.spotColor(inputImage: inputImage,
-                                  inputCenterColor1: inputCenterColor1.ciColor,
-                                  inputReplacementColor1: inputReplacementColor1.ciColor,
+                                  inputCenterColor1: CIColor(color: inputCenterColor1),
+                                  inputReplacementColor1: CIColor(color: inputReplacementColor1),
                                   inputCloseness1: inputCloseness1 as NSNumber,
                                   inputContrast1: inputContrast1 as NSNumber,
-                                  inputCenterColor2: inputCenterColor2.ciColor,
-                                  inputReplacementColor2: inputReplacementColor2.ciColor,
+                                  inputCenterColor2: CIColor(color: inputCenterColor2),
+                                  inputReplacementColor2: CIColor(color: inputReplacementColor2),
                                   inputCloseness2: inputCloseness2 as NSNumber,
                                   inputContrast2: inputContrast2 as NSNumber,
-                                  inputCenterColor3: inputCenterColor3.ciColor,
-                                  inputReplacementColor3: inputReplacementColor3.ciColor,
+                                  inputCenterColor3: CIColor(color: inputCenterColor3),
+                                  inputReplacementColor3: CIColor(color: inputReplacementColor3),
                                   inputCloseness3: inputCloseness3 as NSNumber,
                                   inputContrast3: inputContrast3 as NSNumber)?.outputUIImage
     }
@@ -1575,7 +1575,7 @@ public struct ImageFilters {
                                   inputLightPointsAt: inputLightPointsAt,
                                   inputBrightness: inputBrightness as NSNumber,
                                   inputConcentration: inputConcentration as NSNumber,
-                                  inputColor: inputColor.ciColor)?.outputUIImage
+                                  inputColor: CIColor(color: inputColor))?.outputUIImage
     }
     
     @available(iOS 7, *)
@@ -1618,7 +1618,7 @@ public struct ImageFilters {
         return CIFilter.swipeTransition(inputImage: inputImage,
                                         inputTargetImage: inputTargetImage,
                                         inputExtent: CIVector(cgRect: inputExtent),
-                                        inputColor: inputColor.ciColor,
+                                        inputColor: CIColor(color: inputColor),
                                         inputTime: inputTime as NSNumber,
                                         inputAngle: inputAngle as NSNumber,
                                         inputWidth: inputWidth as NSNumber,
@@ -1739,7 +1739,7 @@ public struct ImageFilters {
     @available(iOS 5, *)
     public func whitePointAdjust(inputColor: UIColor) -> UIImage? {
         guard let inputImage = self.image.ciImage else { return nil }
-        return CIFilter.whitePointAdjust(inputImage: inputImage, inputColor: inputColor.ciColor)?.outputUIImage
+        return CIFilter.whitePointAdjust(inputImage: inputImage, inputColor: CIColor(color: inputColor))?.outputUIImage
     }
     
     @available(iOS 10, *)
