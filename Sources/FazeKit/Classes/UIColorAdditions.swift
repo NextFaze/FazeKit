@@ -110,11 +110,22 @@ public extension UIColor {
         let mid = md5.index(md5.startIndex, offsetBy: md5.count / 2)
         let firstHalf = md5[md5.startIndex..<mid]
         let secondHalf = md5[mid..<md5.endIndex]
-        let firstHash = abs(firstHalf.hashValue % 100)
-        let secondHash = abs(secondHalf.hashValue % 100)
+        // hashValue is seeded per process, so use a stable hash to give the same color on every launch.
+        let firstHash = Int(UIColor.stableHash(firstHalf) % 100)
+        let secondHash = Int(UIColor.stableHash(secondHalf) % 100)
         let hue = CGFloat(firstHash) / 100.0
         let brightness: CGFloat = minBrightness + (maxBrightness - minBrightness) * CGFloat(secondHash) / 100.0
         self.init(hue: hue, saturation: 0.8, brightness: brightness, alpha: 1.0)
+    }
+    
+    /// FNV-1a hash of the UTF-8 bytes. The result is the same in every process.
+    private static func stableHash(_ string: Substring) -> UInt64 {
+        var hash: UInt64 = 0xcbf29ce484222325
+        for byte in string.utf8 {
+            hash ^= UInt64(byte)
+            hash = hash &* 0x100000001b3
+        }
+        return hash
     }
     
     class var random: UIColor {
