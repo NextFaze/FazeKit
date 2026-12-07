@@ -277,7 +277,8 @@ public extension UIImage {
         return transparentBorderImage.roundedCornerImage(cornerSize: cornerRadius, borderSize: borderSize)
     }
     
-    // Resizes the image according to the given content mode, taking into account the image's orientation
+    // Resizes the image according to the given content mode, taking into account the image's orientation.
+    // Supports scaleAspectFill, scaleAspectFit and scaleToFill. Returns nil for other content modes.
     func resizedImageWithContentMode(contentMode: UIView.ContentMode, bounds: CGSize, quality: CGInterpolationQuality) -> UIImage? {
         let horizontalRatio = bounds.width / self.size.width
         let verticalRatio = bounds.height / self.size.height
@@ -288,8 +289,10 @@ public extension UIImage {
             ratio = max(horizontalRatio, verticalRatio)
         case .scaleAspectFit:
             ratio = min(horizontalRatio, verticalRatio)
+        case .scaleToFill:
+            return self.resizedImage(newSize: bounds, quality: quality)
         default:
-            fatalError(String(format: "Unsupported content mode: %d", contentMode.rawValue))
+            return nil
         }
         
         let newSize = CGSize(width: self.size.width * ratio, height: self.size.height * ratio)

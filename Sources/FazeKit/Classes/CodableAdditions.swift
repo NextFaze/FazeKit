@@ -86,9 +86,9 @@ public extension UnkeyedDecodingContainer {
                 continue
             } else if let value = try? self.decode(Bool.self) {
                 array.append(value)
-            } else if let value = try? self.decode(Double.self) {
-                array.append(value)
             } else if let value = try? self.decode(Int.self) {
+                array.append(value)
+            } else if let value = try? self.decode(Double.self) {
                 array.append(value)
             } else if let value = try? self.decode(String.self) {
                 array.append(value)
@@ -202,7 +202,6 @@ public extension KeyedEncodingContainer {
 public extension UnkeyedEncodingContainer {
     mutating func encode(_ value: [Any]) throws {
         try value.forEach { element in
-            guard element as Any? != nil else { return }
             switch element {
             case let element as Bool:
                 try self.encode(element)

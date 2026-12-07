@@ -25,7 +25,7 @@ public extension Data {
     /// - parameter options: The options to use for the encoding. Default value is `[]`.
     /// - returns: The Base-64 URL-safe encoded string.
     func base64URLEncodedString(options: Data.Base64EncodingOptions = []) -> String {
-        base64EncodedString()
+        base64EncodedString(options: options)
             .replacingOccurrences(of: "/", with: "_")
             .replacingOccurrences(of: "+", with: "-")
             .replacingOccurrences(of: "=", with: "")

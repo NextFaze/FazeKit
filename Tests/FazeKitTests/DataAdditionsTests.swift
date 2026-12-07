@@ -18,4 +18,17 @@ class DataAdditionsTests: XCTestCase {
         XCTAssertEqual(Data().hex(), "")
         XCTAssertEqual("AB".hex(), "4142")
     }
+
+    func testBase64URLRoundTrip() {
+        let data = Data([0xfb, 0xff, 0xfe, 0x00, 0x01])
+        let encoded = data.base64URLEncodedString()
+        XCTAssertEqual(encoded, "-__-AAE")
+        XCTAssertEqual(Data(base64URLEncoded: encoded), data)
+    }
+
+    func testBase64URLEncodingUsesOptions() {
+        let data = Data(repeating: 0xff, count: 60)
+        XCTAssertFalse(data.base64URLEncodedString().contains("\r\n"))
+        XCTAssertTrue(data.base64URLEncodedString(options: .lineLength64Characters).contains("\r\n"))
+    }
 }

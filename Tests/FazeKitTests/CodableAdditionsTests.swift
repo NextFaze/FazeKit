@@ -41,12 +41,22 @@ class CodableAdditionsTests: XCTestCase {
             return
         }
         
-        XCTAssertEqual(array[0] as? Double, 1, "Didn't read the double value from subarray")
+        XCTAssertEqual(array[0] as? Int, 1, "Didn't read the int value from subarray")
         XCTAssertEqual(array[1] as? String, "a", "Didn't read the string value from subarray")
         XCTAssertEqual(array[2] as? Bool, true, "Didn't read the bool value from subarray")
-        XCTAssertEqual(array[3] as? [Double], [1, 2], "Didn't read the array value from subarray")
-        XCTAssertEqual(decoded.array[0] as? Double, 1, "Didn't read the double value from array")
+        XCTAssertEqual(array[3] as? [Int], [1, 2], "Didn't read the array value from subarray")
+        XCTAssertEqual(decoded.array[0] as? Int, 1, "Didn't read the int value from array")
         XCTAssertEqual(decoded.array[1] as? [String: String], ["foo": "bar"], "Didn't read the dict value from array")
+    }
+    
+    // Arrays and dictionaries must read numbers the same way: whole numbers as Int, others as Double.
+    func testDecodeArrayNumbersMatchDictNumbers() throws {
+        let data = Data(#"{"dict": {"int": 2, "double": 2.5}, "array": [2, 2.5]}"#.utf8)
+        let decoded = try JSONDecoder().decode(TestStruct.self, from: data)
+        XCTAssertEqual(decoded.dict["int"] as? Int, 2)
+        XCTAssertEqual(decoded.dict["double"] as? Double, 2.5)
+        XCTAssertEqual(decoded.array[0] as? Int, 2)
+        XCTAssertEqual(decoded.array[1] as? Double, 2.5)
     }
     
     @available(iOS 11.0, *)
