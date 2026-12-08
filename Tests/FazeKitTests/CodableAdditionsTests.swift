@@ -89,6 +89,45 @@ class CodableAdditionsTests: XCTestCase {
     }
 }
 
+class JSONConversionTests: XCTestCase {
+    private struct Person: Codable, Equatable {
+        let name: String
+        let age: Int
+    }
+
+    func testPrettyPrintedJson() {
+        XCTAssertEqual(Person(name: "Ada", age: 36).prettyPrintedJson, """
+        {
+          "age" : 36,
+          "name" : "Ada"
+        }
+        """)
+    }
+
+    func testPrettyPrintedJsonReportsErrors() {
+        XCTAssertTrue(Double.nan.prettyPrintedJson.hasPrefix("<JSON encoding failed"))
+    }
+
+    func testToJSONData() throws {
+        let data = try XCTUnwrap(Person(name: "Ada", age: 36).toJSONData())
+        XCTAssertEqual(try JSONDecoder().decode(Person.self, from: data), Person(name: "Ada", age: 36))
+        XCTAssertNil(Double.nan.toJSONData())
+    }
+
+    func testAsDictionary() throws {
+        let dictionary = try XCTUnwrap(Person(name: "Ada", age: 36).asDictionary())
+        XCTAssertEqual(dictionary["name"] as? String, "Ada")
+        XCTAssertEqual(dictionary["age"] as? Int, 36)
+        XCTAssertNil([1, 2].asDictionary(), "An array is not a JSON object")
+    }
+
+    func testInitFromJSONObject() throws {
+        XCTAssertEqual(try Person(jsonObject: ["name": "Ada", "age": 36]), Person(name: "Ada", age: 36))
+        XCTAssertEqual(try [Int](jsonObject: [1, 2, 3]), [1, 2, 3])
+        XCTAssertThrowsError(try Person(jsonObject: ["name": "Ada"]))
+    }
+}
+
 private struct TestStruct: Codable {
     enum CodingKeys: String, CodingKey {
         case dict

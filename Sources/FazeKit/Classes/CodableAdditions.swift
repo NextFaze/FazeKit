@@ -250,3 +250,38 @@ private func encodeDict(_ value: [String: Any], into container: inout KeyedEncod
         }
     }
 }
+
+// MARK: - JSON conversion
+
+public extension Encodable {
+    /// The value as pretty-printed JSON with sorted keys, for logs and debugging.
+    /// If the value cannot be encoded, the string describes the error.
+    var prettyPrintedJson: String {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        do {
+            return String(decoding: try encoder.encode(self), as: UTF8.self)
+        } catch {
+            return "<JSON encoding failed: \(error)>"
+        }
+    }
+    
+    /// The value encoded as JSON, or nil if it cannot be encoded.
+    func toJSONData(encoder: JSONEncoder = JSONEncoder()) -> Data? {
+        return try? encoder.encode(self)
+    }
+    
+    /// The value as a JSON dictionary, or nil if it cannot be encoded or is not a JSON object.
+    func asDictionary(encoder: JSONEncoder = JSONEncoder()) -> [String: Any]? {
+        guard let data = try? encoder.encode(self) else { return nil }
+        return (try? JSONSerialization.jsonObject(with: data, options: [])) as? [String: Any]
+    }
+}
+
+public extension Decodable {
+    /// Decodes a value from a JSON object, such as a dictionary from JSONSerialization or a push payload.
+    init(jsonObject: Any, decoder: JSONDecoder = JSONDecoder()) throws {
+        let data = try JSONSerialization.data(withJSONObject: jsonObject, options: [.fragmentsAllowed])
+        self = try decoder.decode(Self.self, from: data)
+    }
+}
