@@ -116,4 +116,33 @@ final class EmailTests: XCTestCase {
             XCTAssertFalse(EmailValidator.isValid(email), "🔥 Expected invalid: \(email)")
         }
     }
+
+    func testStrictPatternRejectsBadDotsAndHyphens() {
+        let invalid = [
+            "a@..com",
+            "a@x..com",
+            "a@-x.com",
+            "a@x-.com",
+            ".a@x.com",
+            "a.@x.com",
+            "a..b@x.com",
+            "a@b@c.com",
+        ]
+        for email in invalid {
+            XCTAssertFalse(EmailValidator.isValid(email), "🔥 Expected invalid: \(email)")
+        }
+        XCTAssertTrue(EmailValidator.isValid("o'brien@example.com"))
+        XCTAssertTrue(EmailValidator.isValid("a@sub.domain-name.co.uk"))
+        XCTAssertTrue(EmailValidator.isValid("A.B@X.COM"))
+    }
+
+    func testLaxPattern() {
+        for email in ["a@b@c.com", "a b@c.com", "a@b c.com", "a@b.c", "a@b"] {
+            XCTAssertFalse(EmailValidator.isValid(email, strict: false), "🔥 Expected invalid (lax): \(email)")
+        }
+        for email in ["josé@bücher.de", "用户@例子.广告", "a+b@c.co"] {
+            XCTAssertTrue(EmailValidator.isValid(email, strict: false), "🔥 Expected valid (lax): \(email)")
+        }
+        XCTAssertFalse(EmailValidator.isValid("josé@bücher.de"), "🔥 Strict should reject non-ASCII addresses")
+    }
 }

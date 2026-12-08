@@ -21,16 +21,24 @@ public enum EmailValidator {
     ///
     /// Leading and trailing whitespace is ignored. Trim the address before you store it.
     ///
-    /// - parameter strict: When true, uses a strict ASCII pattern. When false, accepts any characters
-    ///   except whitespace and a second "@", which allows international addresses.
+    /// - parameter strict: When true, uses a strict ASCII pattern: no dot at the start or end of the
+    ///   local part, no double dots, and no hyphen at the start or end of a domain label.
+    ///   When false, accepts any characters except whitespace and a second "@", which allows
+    ///   international addresses.
     public static func isValid(_ emailAddress: String, strict: Bool = true) -> Bool {
-        // Discussion http://blog.logichigh.com/2010/09/02/validating-an-e-mail-address/
-        // The TLD has no upper length: `.photography` and `.international` are real.
-        let strictPattern = "[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"
-        let laxPattern = ".+@.+\\.[A-Za-z]{2}[A-Za-z]*"
-        let predicate = NSPredicate(format: "SELF MATCHES %@", strict ? strictPattern : laxPattern)
-        return predicate.evaluate(with: emailAddress.trimmingCharacters(in: .whitespacesAndNewlines))
+        let address = emailAddress.trimmingCharacters(in: .whitespacesAndNewlines)
+        let regex = strict ? self.strictRegex : self.laxRegex
+        let range = NSRange(address.startIndex..., in: address)
+        return regex.firstMatch(in: address, options: [], range: range) != nil
     }
+    
+    // Discussion http://blog.logichigh.com/2010/09/02/validating-an-e-mail-address/
+    // The TLD has no upper length: `.photography` and `.international` are real.
+    private static let strictRegex = try! NSRegularExpression(pattern:
+        "^[A-Za-z0-9_%+'-]+(\\.[A-Za-z0-9_%+'-]+)*" +
+        "@([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\\.)+[A-Za-z]{2,}$")
+    
+    private static let laxRegex = try! NSRegularExpression(pattern: "^[^@\\s]+@[^@\\s]+\\.\\p{L}{2,}$")
     
     /// Checks the domain of an address for common typos, for example `foo@gmial.com`, and for blocked domains.
     ///
