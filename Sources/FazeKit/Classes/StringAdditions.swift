@@ -30,13 +30,27 @@ public extension String {
         return self.replacingOccurrences(of: target, with: withString, options: NSString.CompareOptions.literal, range: nil)
     }
     
+    /// The character at an offset. Traps when the offset is out of range, the same as an Array.
     subscript(i: Int) -> Character {
-        return self[self.index(self.startIndex, offsetBy: i)]
+        guard let character = self[safe: i] else {
+            preconditionFailure("String index \(i) is out of range for a string of \(self.count) characters")
+        }
+        return character
     }
     
+    /// The character at an offset, or nil when the offset is out of range.
+    subscript(safe i: Int) -> Character? {
+        guard i >= 0, let index = self.index(self.startIndex, offsetBy: i, limitedBy: self.endIndex), index < self.endIndex else { return nil }
+        return self[index]
+    }
+    
+    /// The characters from `startIndex` for `length` characters. The range is clamped to the string,
+    /// so an out-of-range start or length gives a shorter string, or an empty one.
     func substring(_ startIndex: Int, length: Int) -> String {
-        let start = self.index(self.startIndex, offsetBy: startIndex)
-        let end = self.index(start, offsetBy: length)
+        let clampedLength = length + min(0, startIndex)
+        guard clampedLength > 0 else { return "" }
+        let start = self.index(self.startIndex, offsetBy: max(0, startIndex), limitedBy: self.endIndex) ?? self.endIndex
+        let end = self.index(start, offsetBy: clampedLength, limitedBy: self.endIndex) ?? self.endIndex
         return String(self[start..<end])
     }
     
@@ -45,8 +59,10 @@ public extension String {
         return self.distance(from: self.startIndex, to: range.lowerBound)
     }
     
+    /// The offset of the first match at or after `startIndex`, or nil when there is no match
+    /// or `startIndex` is out of range.
     func indexOf(_ target: String, startIndex: Int) -> Int? {
-        let startRange = self.index(self.startIndex, offsetBy: startIndex)
+        guard startIndex >= 0, let startRange = self.index(self.startIndex, offsetBy: startIndex, limitedBy: self.endIndex) else { return nil }
         guard let range = self.range(of: target, options: NSString.CompareOptions.literal, range: startRange..<self.endIndex)
             else { return nil }
         return self.distance(from: self.startIndex, to: range.lowerBound)

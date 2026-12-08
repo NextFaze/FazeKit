@@ -59,4 +59,24 @@ class StringAdditionsTests: XCTestCase {
         XCTAssertEqual(string.getMatches("o.", options: []), ["ok"])
         XCTAssertEqual("🎉 a 🎉 b".getMatches("[ab]", options: []), ["a", "b"])
     }
+
+    func testOutOfRangeOffsetsDoNotCrash() {
+        let string = "abcdef"
+        XCTAssertEqual(string[safe: 0], "a")
+        XCTAssertEqual(string[safe: 5], "f")
+        XCTAssertNil(string[safe: 6])
+        XCTAssertNil(string[safe: -1])
+        XCTAssertEqual(string.substring(4, length: 10), "ef")
+        XCTAssertEqual(string.substring(10, length: 2), "")
+        XCTAssertEqual(string.substring(-2, length: 5), "abc")
+        XCTAssertEqual(string.substring(-5, length: 2), "")
+        XCTAssertEqual(string.substring(1, length: 0), "")
+        XCTAssertEqual(string.substring(1, length: 2), "bc")
+        XCTAssertNil(string.indexOf("a", startIndex: 10))
+        XCTAssertNil(string.indexOf("a", startIndex: -1))
+        XCTAssertEqual(string.indexOf("e", startIndex: 2), 4)
+        XCTAssertNil(string.indexOf("a", startIndex: 6))
+        XCTAssertEqual("👍a👍b"[safe: 2], "👍")
+        XCTAssertEqual("👍a👍b".substring(1, length: 2), "a👍")
+    }
 }
