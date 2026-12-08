@@ -44,10 +44,8 @@ class NSErrorAdditionsTests: XCTestCase {
         let top = NSError(domain: "top", code: 1, userInfo: [NSUnderlyingErrorKey: middle])
         XCTAssertEqual(top.allUnderlyingErrors.map { $0.domain }, ["middle", "root"])
         XCTAssertTrue(root.allUnderlyingErrors.isEmpty)
-        if #available(iOS 14.5, *) {
-            let other = NSError(domain: "other", code: 4)
-            let multiple = NSError(domain: "top", code: 1, userInfo: [NSUnderlyingErrorKey: middle, NSMultipleUnderlyingErrorsKey: [other]])
-            XCTAssertEqual(multiple.allUnderlyingErrors.map { $0.domain }, ["middle", "root", "other"])
-        }
+        let other = NSError(domain: "other", code: 4)
+        let multiple = NSError(domain: "top", code: 1, userInfo: [NSUnderlyingErrorKey: middle, NSMultipleUnderlyingErrorsKey: [other]])
+        XCTAssertEqual(multiple.allUnderlyingErrors.map { $0.domain }, ["middle", "root", "other"])
     }
 }

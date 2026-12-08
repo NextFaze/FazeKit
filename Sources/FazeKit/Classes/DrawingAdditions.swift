@@ -15,9 +15,7 @@ public extension UIImage {
         let format = UIGraphicsImageRendererFormat.default()
         format.scale = 1
         format.opaque = false
-        if #available(iOS 12.0, *) {
-            format.preferredRange = .standard
-        }
+        format.preferredRange = .standard
         return UIGraphicsImageRenderer(size: size, format: format).image { rendererContext in
             execute(rendererContext.cgContext)
         }

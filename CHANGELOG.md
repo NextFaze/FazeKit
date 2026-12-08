@@ -2,9 +2,11 @@
 
 ## 4.0
 
-4.0 removes API that no longer works on iOS 14 and later, fixes many bugs, and adds helpers that several apps had copied.
+4.0 removes API that no longer works on current iOS versions, fixes many bugs, and adds helpers that several apps had copied.
 
 ### Breaking changes
+
+- **The minimum deployment target is iOS 15.** Xcode 27 cannot build for iOS 14.
 
 - **Removed `ResourceUtils` image storage:** `documentPath`, `imagesPath`, `saveImage(_:filename:)`, `loadImage(filename:)` and `deleteImage(filename:)`. `imagesPath` ignored its `photos` folder and used the root of `Library/`.
 - **Removed stale device and screen API:**

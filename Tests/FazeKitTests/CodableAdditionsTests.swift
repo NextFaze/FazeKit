@@ -59,7 +59,6 @@ class CodableAdditionsTests: XCTestCase {
         XCTAssertEqual(decoded.array[1] as? Double, 2.5)
     }
     
-    @available(iOS 11.0, *)
     func testEncodeDict() {
         let target: [String: Any] = ["dict": ["string": "value",
                                               "double": 1.5,

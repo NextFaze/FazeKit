@@ -28,16 +28,11 @@ public extension Bundle {
 }
 
 public extension NSError {
-    /// All underlying errors, in depth-first order. Includes NSMultipleUnderlyingErrorsKey on iOS 14.5 and later.
+    /// All underlying errors, in depth-first order. Includes NSUnderlyingErrorKey and NSMultipleUnderlyingErrorsKey.
     var allUnderlyingErrors: [NSError] {
-        let direct: [NSError]
-        if #available(iOS 14.5, macOS 11.3, *) {
-            direct = self.underlyingErrors.map { $0 as NSError }
-        } else if let underlying = self.userInfo[NSUnderlyingErrorKey] as? NSError {
-            direct = [underlying]
-        } else {
-            direct = []
+        return self.underlyingErrors.flatMap { error -> [NSError] in
+            let error = error as NSError
+            return [error] + error.allUnderlyingErrors
         }
-        return direct.flatMap { [$0] + $0.allUnderlyingErrors }
     }
 }
