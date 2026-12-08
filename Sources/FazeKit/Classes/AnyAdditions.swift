@@ -8,9 +8,15 @@
 import Foundation
 
 public extension Optional where Wrapped == Any {
+    /// True for numbers, false for booleans. JSONSerialization gives booleans as NSNumber, so check for them.
     var isNumber: Bool {
-        guard case let .some(wrapped) = self else { return false }
+        guard case let .some(wrapped) = self, !self.isBooleanNumber else { return false }
         return wrapped is Int || wrapped is Float || wrapped is Double
+    }
+    
+    private var isBooleanNumber: Bool {
+        guard case let .some(wrapped) = self, let number = wrapped as? NSNumber else { return false }
+        return CFGetTypeID(number) == CFBooleanGetTypeID()
     }
     
     var floatValue: Float? {

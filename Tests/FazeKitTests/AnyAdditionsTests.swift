@@ -24,6 +24,21 @@ class AnyAdditionsTests: XCTestCase {
         self.performCastTests(testArray, ["array"])
     }
     
+    // JSONSerialization gives every number and boolean as NSNumber.
+    func testAnyCastingFromJSON() throws {
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(#"{"t": true, "f": false, "i": 1, "z": 0, "d": 1.5}"#.utf8)) as? [String: Any])
+        self.performCastTests(json["t"]!, ["bool", "boolNumber"])
+        self.performCastTests(json["f"]!, ["bool", "boolNumber"])
+        self.performCastTests(json["i"]!, ["int", "double", "float", "boolNumber"])
+        self.performCastTests(json["z"]!, ["int", "double", "float", "boolNumber"])
+        self.performCastTests(json["d"]!, ["int", "double", "float", "boolNumber"])
+        let t: Any? = json["t"], f: Any? = json["f"], i: Any? = json["i"]
+        XCTAssertEqual(t.boolValue, true)
+        XCTAssertEqual(f.boolValue, false)
+        XCTAssertEqual(i.intValue, 1)
+        XCTAssertNil(t.intValue)
+    }
+    
     private func performCastTests(_ value: Any, _ validTypes: [String]) {
         let opt: Any? = value
         self.performCastTest(value, opt.stringValue, "string", validTypes)
