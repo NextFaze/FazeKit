@@ -42,20 +42,76 @@ public enum EmailValidator {
     
     /// Checks the domain of an address for common typos, for example `foo@gmial.com`, and for blocked domains.
     ///
+    /// The check uses a list of known typos, then looks for a popular domain that is one edit away
+    /// (one letter added, removed, changed, or two letters swapped). Some real domains are one edit
+    /// away from a popular domain, so show a typo as a "Did you mean" prompt and do not block the address.
+    ///
     /// The check ignores leading and trailing whitespace and the case of the domain.
     /// A suggestion keeps the local part as typed and has the corrected domain in lowercase.
-    public static func checkDomain(_ emailAddress: String) -> DomainCheck {
+    ///
+    /// - parameter allowedDomains: Extra domains that are never reported as typos, in lowercase.
+    public static func checkDomain(_ emailAddress: String, allowedDomains: Set<String> = []) -> DomainCheck {
         let address = emailAddress.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let atIndex = address.lastIndex(of: "@") else { return .valid }
         let localPart = address[..<atIndex]
         let domain = address[address.index(after: atIndex)...].lowercased()
+        guard !allowedDomains.contains(domain) else { return .valid }
         
         var corrected = self.correctedTLD(domain)
         if let entry = self.knownDomainErrors.first(where: { $0.0 == corrected }) {
             guard let suggestedDomain = entry.1 else { return .blocked }
             corrected = suggestedDomain
+        } else if !self.knownGoodDomains.contains(corrected) && !allowedDomains.contains(corrected),
+                  let popular = self.popularDomains.first(where: { self.editDistance(corrected, $0) == 1 }) {
+            corrected = popular
         }
         return corrected == domain ? .valid : .typo(suggestion: localPart + "@" + corrected)
+    }
+    
+    /// Popular domains for the edit-distance check. Short domains such as `me.com` and `aol.com`
+    /// are not here, because many real domains are one edit away from them.
+    private static let popularDomains = [
+        "gmail.com",
+        "yahoo.com",
+        "hotmail.com",
+        "outlook.com",
+        "icloud.com",
+        "googlemail.com",
+        "protonmail.com",
+        "hotmail.co.uk",
+        "yahoo.co.uk",
+        "yahoo.com.au",
+    ]
+    
+    /// Real domains that are one edit away from a popular domain.
+    private static let knownGoodDomains: Set<String> = [
+        "mail.com",
+        "email.com",
+        "ymail.com",
+        "cloud.com",
+        "wahoo.com",
+        "yahoo.com.ar",
+    ]
+    
+    /// The optimal string alignment distance: the number of insertions, deletions,
+    /// substitutions and swaps of adjacent characters to change `a` into `b`.
+    private static func editDistance(_ a: String, _ b: String) -> Int {
+        let a = Array(a), b = Array(b)
+        if a.isEmpty { return b.count }
+        if b.isEmpty { return a.count }
+        var d = Array(repeating: Array(repeating: 0, count: b.count + 1), count: a.count + 1)
+        for i in 0...a.count { d[i][0] = i }
+        for j in 0...b.count { d[0][j] = j }
+        for i in 1...a.count {
+            for j in 1...b.count {
+                let cost = a[i - 1] == b[j - 1] ? 0 : 1
+                d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)
+                if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] {
+                    d[i][j] = min(d[i][j], d[i - 2][j - 2] + 1)
+                }
+            }
+        }
+        return d[a.count][b.count]
     }
     
     /// Corrects `.coom` labels and a doubled `.com.com` at the end of a domain.

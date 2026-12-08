@@ -70,6 +70,53 @@ final class EmailTests: XCTestCase {
         XCTAssertEqual(EmailValidator.checkDomain("someone@yahoo.com.com.com"), .typo(suggestion: "someone@yahoo.com"))
     }
 
+    // These typos are not in the fixed list. The edit-distance check finds them.
+    func testTyposOneEditFromPopularDomain() {
+        let typos = [
+            "someone@gmail.cim": "someone@gmail.com",
+            "someone@gmajl.com": "someone@gmail.com",
+            "someone@yahop.com": "someone@yahoo.com",
+            "someone@hotmaul.com": "someone@hotmail.com",
+            "someone@outlool.com": "someone@outlook.com",
+            "someone@iclod.com": "someone@icloud.com",
+            "someone@icluod.com": "someone@icloud.com",
+            "someone@googlemial.com": "someone@googlemail.com",
+            "someone@yahoo.co.ul": "someone@yahoo.co.uk",
+        ]
+        for (email, suggestion) in typos {
+            XCTAssertEqual(EmailValidator.checkDomain(email), .typo(suggestion: suggestion), "🔥 \(email)")
+        }
+    }
+
+    func testRealDomainsNearPopularDomainsAreValid() {
+        let valid = [
+            "someone@mail.com",
+            "someone@email.com",
+            "someone@ymail.com",
+            "someone@cloud.com",
+            "someone@wahoo.com",
+            "someone@yahoo.com.ar",
+            "someone@me.com",
+            "someone@mac.com",
+            "someone@aol.com",
+            "someone@aim.com",
+            "someone@gmx.com",
+            "someone@hotmail.co.uk",
+            "someone@hotmail.ca",
+            "someone@yahoo.ca",
+            "someone@outlook.fr",
+        ]
+        for email in valid {
+            XCTAssertEqual(EmailValidator.checkDomain(email), .valid, "🔥 \(email)")
+        }
+    }
+
+    func testAllowedDomains() {
+        XCTAssertEqual(EmailValidator.checkDomain("someone@hotmall.com"), .typo(suggestion: "someone@hotmail.com"))
+        XCTAssertEqual(EmailValidator.checkDomain("someone@hotmall.com", allowedDomains: ["hotmall.com"]), .valid)
+        XCTAssertEqual(EmailValidator.checkDomain("someone@test.com", allowedDomains: ["test.com"]), .valid)
+    }
+
     func testBlockedDomains() {
         for email in ["invalid@ovi.com", "invalid@example.com", "invalid@test.com"] {
             XCTAssertEqual(EmailValidator.checkDomain(email), .blocked, "🔥 Expected blocked for \(email)")
