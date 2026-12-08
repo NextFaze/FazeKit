@@ -10,29 +10,14 @@ import XCTest
 import FazeKit
 
 final class EmailTests: XCTestCase {
+    func testTypoDomains() {
+        XCTAssertEqual(EmailValidator.checkDomain("invalid@gmil.com"), .typo(suggestion: "invalid@gmail.com"))
+        XCTAssertEqual(EmailValidator.checkDomain("invalid@ynail.com"), .typo(suggestion: "invalid@gmail.com"))
+        XCTAssertEqual(EmailValidator.checkDomain("invalid@gmail.coom"), .typo(suggestion: "invalid@gmail.com"))
+        XCTAssertEqual(EmailValidator.checkDomain("invalid@domain.coom.au"), .typo(suggestion: "invalid@domain.com.au"))
+        XCTAssertEqual(EmailValidator.checkDomain("invalid@gmail.com.com"), .typo(suggestion: "invalid@gmail.com"))
 
-    override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
-    }
-
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
-    }
-
-    func testInvalidEmails() throws {
-        var invalidEmail = "invalid@gmil.com"
-        var result = ResourceUtils.isInvalidEmailDomainWithSuggestion(emailAddress: invalidEmail)
-        XCTAssertTrue(result.0)
-        XCTAssertEqual(result.1, "invalid@gmail.com")
-        print("Suggestion for \(invalidEmail) is \(String(describing: result.1))")
-        
-        invalidEmail = "invalid@ynail.com"
-        result = ResourceUtils.isInvalidEmailDomainWithSuggestion(emailAddress: invalidEmail)
-        XCTAssertTrue(result.0)
-        XCTAssertEqual(result.1, "invalid@gmail.com")
-        print("Suggestion for \(invalidEmail) is \(result.1 ?? "-")")
-
-        let invalidEmails = [
+        let typos = [
             "invalid@ayhoo.com",
             "invalid@gamali.com",
             "invalid@gamil.com",
@@ -51,16 +36,22 @@ final class EmailTests: XCTestCase {
             "invalid@outllok.com",
             "invalid@otmail.com",
             "invalid@ynail.com",
-            "invalid@gmail.coom",
-            "invalid@domain.coom.au",
-            "invalid@ovi.com",
-            ]
-        for invalidEmail in invalidEmails {
-            result = ResourceUtils.isInvalidEmailDomainWithSuggestion(emailAddress: invalidEmail)
-            XCTAssertTrue(result.0, "🔥 Expected invalid result for \(invalidEmail)")
-            print("Suggestion for \(invalidEmail) is \(result.1 ?? "-")")
+        ]
+        for email in typos {
+            guard case .typo = EmailValidator.checkDomain(email) else {
+                XCTFail("🔥 Expected a typo for \(email)")
+                continue
+            }
         }
-        
+    }
+
+    func testBlockedDomains() {
+        for email in ["invalid@ovi.com", "invalid@example.com", "invalid@test.com"] {
+            XCTAssertEqual(EmailValidator.checkDomain(email), .blocked, "🔥 Expected blocked for \(email)")
+        }
+    }
+
+    func testValidDomains() {
         let validEmails = [
             "valid@yahoo.com",
             "valid@gmail.com",
@@ -68,10 +59,9 @@ final class EmailTests: XCTestCase {
             "valid@microsoft.com",
             "valid@apple.com",
             "valid@qantas.com.au",
-            ]
-        for validEmail in validEmails {
-            result = ResourceUtils.isInvalidEmailDomainWithSuggestion(emailAddress: validEmail)
-            XCTAssertFalse(result.0, "🔥 Expectd valid result for \(validEmail)")
+        ]
+        for email in validEmails {
+            XCTAssertEqual(EmailValidator.checkDomain(email), .valid, "🔥 Expected valid for \(email)")
         }
     }
 
@@ -84,8 +74,8 @@ final class EmailTests: XCTestCase {
             "someone@example.international",
         ]
         for email in valid {
-            XCTAssertTrue(ResourceUtils.isValidEmailAddress(email), "🔥 Expected valid: \(email)")
-            XCTAssertTrue(ResourceUtils.isValidEmailAddress(email, stricterFilter: false), "🔥 Expected valid (lax): \(email)")
+            XCTAssertTrue(EmailValidator.isValid(email), "🔥 Expected valid: \(email)")
+            XCTAssertTrue(EmailValidator.isValid(email, strict: false), "🔥 Expected valid (lax): \(email)")
         }
 
         let invalid = [
@@ -98,7 +88,7 @@ final class EmailTests: XCTestCase {
             "some one@example.com",
         ]
         for email in invalid {
-            XCTAssertFalse(ResourceUtils.isValidEmailAddress(email), "🔥 Expected invalid: \(email)")
+            XCTAssertFalse(EmailValidator.isValid(email), "🔥 Expected invalid: \(email)")
         }
     }
 }
