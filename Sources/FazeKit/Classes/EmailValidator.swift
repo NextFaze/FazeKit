@@ -19,6 +19,8 @@ public enum EmailValidator {
     
     /// Returns true when the address has a valid format.
     ///
+    /// Leading and trailing whitespace is ignored. Trim the address before you store it.
+    ///
     /// - parameter strict: When true, uses a strict ASCII pattern. When false, accepts any characters
     ///   except whitespace and a second "@", which allows international addresses.
     public static func isValid(_ emailAddress: String, strict: Bool = true) -> Bool {
@@ -27,24 +29,34 @@ public enum EmailValidator {
         let strictPattern = "[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"
         let laxPattern = ".+@.+\\.[A-Za-z]{2}[A-Za-z]*"
         let predicate = NSPredicate(format: "SELF MATCHES %@", strict ? strictPattern : laxPattern)
-        return predicate.evaluate(with: emailAddress)
+        return predicate.evaluate(with: emailAddress.trimmingCharacters(in: .whitespacesAndNewlines))
     }
     
     /// Checks the domain of an address for common typos, for example `foo@gmial.com`, and for blocked domains.
+    ///
+    /// The check ignores leading and trailing whitespace and the case of the domain.
+    /// A suggestion keeps the local part as typed and has the corrected domain in lowercase.
     public static func checkDomain(_ emailAddress: String) -> DomainCheck {
-        for (domain, suggestedDomain) in self.knownDomainErrors {
-            if emailAddress.hasSuffix("@" + domain) {
-                guard let suggestedDomain = suggestedDomain else { return .blocked }
-                return .typo(suggestion: emailAddress.replacingOccurrences(of: "@" + domain, with: "@" + suggestedDomain))
-            }
+        let address = emailAddress.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let atIndex = address.lastIndex(of: "@") else { return .valid }
+        let localPart = address[..<atIndex]
+        let domain = address[address.index(after: atIndex)...].lowercased()
+        
+        var corrected = self.correctedTLD(domain)
+        if let entry = self.knownDomainErrors.first(where: { $0.0 == corrected }) {
+            guard let suggestedDomain = entry.1 else { return .blocked }
+            corrected = suggestedDomain
         }
-        if emailAddress.contains(".coom") {
-            return .typo(suggestion: emailAddress.replacingOccurrences(of: ".coom", with: ".com"))
+        return corrected == domain ? .valid : .typo(suggestion: localPart + "@" + corrected)
+    }
+    
+    /// Corrects `.coom` labels and a doubled `.com.com` at the end of a domain.
+    private static func correctedTLD(_ domain: String) -> String {
+        var labels = domain.split(separator: ".", omittingEmptySubsequences: false).map { $0 == "coom" ? "com" : String($0) }
+        while labels.count > 2 && labels[labels.count - 1] == "com" && labels[labels.count - 2] == "com" {
+            labels.removeLast()
         }
-        if emailAddress.contains(".com.com") {
-            return .typo(suggestion: emailAddress.replacingOccurrences(of: ".com.com", with: ".com"))
-        }
-        return .valid
+        return labels.joined(separator: ".")
     }
     
     /// Known typo domains and their corrections. A nil correction means the domain is blocked.

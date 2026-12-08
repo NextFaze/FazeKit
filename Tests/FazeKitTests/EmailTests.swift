@@ -45,6 +45,31 @@ final class EmailTests: XCTestCase {
         }
     }
 
+    // The local part can contain ".coom" or ".com.com". Only the domain is checked.
+    func testLocalPartIsNotChanged() {
+        XCTAssertEqual(EmailValidator.checkDomain("j.coombs@gmail.com"), .valid)
+        XCTAssertEqual(EmailValidator.checkDomain("me.com.com@gmail.com"), .valid)
+        XCTAssertEqual(EmailValidator.checkDomain("j.coombs@gmil.com"), .typo(suggestion: "j.coombs@gmail.com"))
+        XCTAssertEqual(EmailValidator.checkDomain("someone@mail.coombe.com"), .valid)
+    }
+
+    func testDomainCaseIsIgnored() {
+        XCTAssertEqual(EmailValidator.checkDomain("Someone@GMIL.COM"), .typo(suggestion: "Someone@gmail.com"))
+        XCTAssertEqual(EmailValidator.checkDomain("Someone@Gmail.Com"), .valid)
+        XCTAssertEqual(EmailValidator.checkDomain("someone@Example.com"), .blocked)
+    }
+
+    func testWhitespaceIsIgnored() {
+        XCTAssertEqual(EmailValidator.checkDomain(" someone@gmil.com \n"), .typo(suggestion: "someone@gmail.com"))
+        XCTAssertTrue(EmailValidator.isValid("someone@example.com "))
+        XCTAssertTrue(EmailValidator.isValid(" someone@example.com", strict: false))
+    }
+
+    func testCombinedTypos() {
+        XCTAssertEqual(EmailValidator.checkDomain("someone@gmil.coom"), .typo(suggestion: "someone@gmail.com"))
+        XCTAssertEqual(EmailValidator.checkDomain("someone@yahoo.com.com.com"), .typo(suggestion: "someone@yahoo.com"))
+    }
+
     func testBlockedDomains() {
         for email in ["invalid@ovi.com", "invalid@example.com", "invalid@test.com"] {
             XCTAssertEqual(EmailValidator.checkDomain(email), .blocked, "🔥 Expected blocked for \(email)")
