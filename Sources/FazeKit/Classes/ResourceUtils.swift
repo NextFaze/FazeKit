@@ -63,3 +63,30 @@ public struct ResourceUtils {
         return nil
     }
 }
+
+// MARK: - Deprecated email checks
+
+public extension ResourceUtils {
+    @available(*, deprecated, message: "Use EmailValidator.isValid(_:strict:) instead")
+    static func isValidEmailAddress(_ emailAddress: String, stricterFilter: Bool = true) -> Bool {
+        return EmailValidator.isValid(emailAddress, strict: stricterFilter)
+    }
+    
+    @available(*, deprecated, message: "Use EmailValidator.checkDomain(_:) instead")
+    static func isInvalidEmailDomain(emailAddress: String) -> Bool {
+        return EmailValidator.checkDomain(emailAddress) != .valid
+    }
+    
+    /// Returns (true, suggestion) for a typo, (true, nil) for a blocked domain, and (false, nil) otherwise.
+    @available(*, deprecated, message: "Use EmailValidator.checkDomain(_:) instead")
+    static func isInvalidEmailDomainWithSuggestion(emailAddress: String) -> (Bool, String?) {
+        switch EmailValidator.checkDomain(emailAddress) {
+        case .valid:
+            return (false, nil)
+        case .typo(let suggestion):
+            return (true, suggestion)
+        case .blocked:
+            return (true, nil)
+        }
+    }
+}

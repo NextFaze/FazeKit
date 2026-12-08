@@ -192,4 +192,23 @@ final class EmailTests: XCTestCase {
         }
         XCTAssertFalse(EmailValidator.isValid("josé@bücher.de"), "🔥 Strict should reject non-ASCII addresses")
     }
+
+    // The deprecated ResourceUtils functions forward to EmailValidator, so apps on 3.x still compile.
+    @available(*, deprecated)
+    func testDeprecatedResourceUtilsShims() {
+        XCTAssertTrue(ResourceUtils.isValidEmailAddress("someone@example.com"))
+        XCTAssertFalse(ResourceUtils.isValidEmailAddress("a..b@example.com"))
+        XCTAssertTrue(ResourceUtils.isValidEmailAddress("josé@bücher.de", stricterFilter: false))
+        XCTAssertTrue(ResourceUtils.isInvalidEmailDomain(emailAddress: "someone@gmil.com"))
+        XCTAssertFalse(ResourceUtils.isInvalidEmailDomain(emailAddress: "someone@gmail.com"))
+        let typo = ResourceUtils.isInvalidEmailDomainWithSuggestion(emailAddress: "someone@gmil.com")
+        XCTAssertTrue(typo.0)
+        XCTAssertEqual(typo.1, "someone@gmail.com")
+        let blocked = ResourceUtils.isInvalidEmailDomainWithSuggestion(emailAddress: "someone@example.com")
+        XCTAssertTrue(blocked.0)
+        XCTAssertNil(blocked.1)
+        let valid = ResourceUtils.isInvalidEmailDomainWithSuggestion(emailAddress: "someone@gmail.com")
+        XCTAssertFalse(valid.0)
+        XCTAssertNil(valid.1)
+    }
 }
