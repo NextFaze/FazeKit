@@ -214,16 +214,31 @@ public extension UIView {
     }
     
     
+    /// Pins the view to its superview's safe area, or to its edges when `toSafeArea` is false.
+    ///
+    /// Each value is an inset: a positive value moves that edge of the view inward.
+    /// Sets `translatesAutoresizingMaskIntoConstraints` to false. Does nothing when the view has no superview.
+    @discardableResult
     func setConstraintsToSuperview(top: CGFloat = 0, leading: CGFloat = 0,
-                                          trailing: CGFloat = 0, bottom: CGFloat = 0) {
-        guard let superview else { return }
-        let safeArea = superview.safeAreaLayoutGuide
-        NSLayoutConstraint.activate([
-            topAnchor.constraint(equalTo: safeArea.topAnchor, constant: top),
-            leadingAnchor.constraint(equalTo: safeArea.leadingAnchor, constant: leading),
-            trailingAnchor.constraint(equalTo: safeArea.trailingAnchor, constant: trailing),
-            bottomAnchor.constraint(equalTo: safeArea.bottomAnchor, constant: bottom)
-        ])
+                                   trailing: CGFloat = 0, bottom: CGFloat = 0,
+                                   toSafeArea: Bool = true) -> [NSLayoutConstraint] {
+        guard let superview = self.superview else { return [] }
+        self.translatesAutoresizingMaskIntoConstraints = false
+        let guide: (top: NSLayoutYAxisAnchor, leading: NSLayoutXAxisAnchor, trailing: NSLayoutXAxisAnchor, bottom: NSLayoutYAxisAnchor)
+        if toSafeArea {
+            let safeArea = superview.safeAreaLayoutGuide
+            guide = (safeArea.topAnchor, safeArea.leadingAnchor, safeArea.trailingAnchor, safeArea.bottomAnchor)
+        } else {
+            guide = (superview.topAnchor, superview.leadingAnchor, superview.trailingAnchor, superview.bottomAnchor)
+        }
+        let constraints = [
+            self.topAnchor.constraint(equalTo: guide.top, constant: top),
+            self.leadingAnchor.constraint(equalTo: guide.leading, constant: leading),
+            guide.trailing.constraint(equalTo: self.trailingAnchor, constant: trailing),
+            guide.bottom.constraint(equalTo: self.bottomAnchor, constant: bottom),
+        ]
+        NSLayoutConstraint.activate(constraints)
+        return constraints
     }
     
     func toImage() -> UIImage {

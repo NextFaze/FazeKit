@@ -163,4 +163,19 @@ class UIViewAdditionsTests: XCTestCase {
         
         XCTAssertEqual(view.aspect, newWidth/newHeight, "aspect is not as expected")
     }
+
+    func testSetConstraintsToSuperviewUsesInsets() {
+        let superview = UIView(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
+        let view = UIView()
+        superview.addSubview(view)
+        let constraints = view.setConstraintsToSuperview(top: 10, leading: 20, trailing: 30, bottom: 40, toSafeArea: false)
+        superview.layoutIfNeeded()
+        XCTAssertEqual(constraints.count, 4)
+        XCTAssertFalse(view.translatesAutoresizingMaskIntoConstraints)
+        XCTAssertEqual(view.frame, CGRect(x: 20, y: 10, width: 50, height: 50))
+    }
+
+    func testSetConstraintsToSuperviewWithoutSuperview() {
+        XCTAssertTrue(UIView().setConstraintsToSuperview().isEmpty)
+    }
 }
