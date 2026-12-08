@@ -22,19 +22,15 @@ public extension NSAttributedString {
         return ceil(boundingBox.width)
     }
     
-    // https://medium.com/@rwbutler/trimming-nsattributedstring-b8c1e58ac0a
+    /// Returns a copy without the leading and trailing characters in the set. Attributes are kept.
     func trimmingCharacters(in characterSet: CharacterSet) -> NSAttributedString {
-        guard let result = self.mutableCopy() as? NSMutableAttributedString else { fatalError() }
-        while let range = result.string.rangeOfCharacter(from: characterSet), range.lowerBound == result.string.startIndex {
-            let length = result.string.distance(from: range.lowerBound, to: range.upperBound)
-            result.deleteCharacters(in: NSRange(location: 0, length: length))
-        }
-        while let range = result.string.rangeOfCharacter(from: characterSet, options: .backwards), range.upperBound == result.string.endIndex {
-            let location = result.string.distance(from: result.string.startIndex, to: range.lowerBound)
-            let length = result.string.distance(from: range.lowerBound, to: range.upperBound)
-            result.deleteCharacters(in: NSRange(location: location, length: length))
-        }
-        return result
+        let string = self.string as NSString
+        let inverted = characterSet.inverted
+        let first = string.rangeOfCharacter(from: inverted)
+        guard first.location != NSNotFound else { return NSAttributedString() }
+        let last = string.rangeOfCharacter(from: inverted, options: .backwards)
+        let range = NSRange(location: first.location, length: NSMaxRange(last) - first.location)
+        return self.attributedSubstring(from: range)
     }
 }
 
