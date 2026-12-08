@@ -4,6 +4,12 @@
 
 4.0 removes API that no longer works on current iOS versions, fixes many bugs, and adds helpers that several apps had copied.
 
+**Installation:** 4.0 is not on CocoaPods Trunk, because Trunk became read-only on 2 December 2026. Use Swift Package Manager, or point the pod at the git tag:
+
+```ruby
+pod 'FazeKit', :git => 'https://github.com/NextFaze/FazeKit.git', :tag => '4.0'
+```
+
 ### Breaking changes
 
 - **The minimum deployment target is iOS 15.** Xcode 27 cannot build for iOS 14.

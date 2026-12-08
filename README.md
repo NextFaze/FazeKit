@@ -1,9 +1,9 @@
 # FazeKit
 
-[![Version](https://img.shields.io/cocoapods/v/FazeKit.svg?style=flat)](http://cocoapods.org/pods/FazeKit)
+[![Version](https://img.shields.io/github/v/tag/NextFaze/FazeKit?label=version&style=flat)](https://github.com/NextFaze/FazeKit/tags)
 [![License](https://img.shields.io/cocoapods/l/FazeKit.svg?style=flat)](http://cocoapods.org/pods/FazeKit)
 [![Platform](https://img.shields.io/cocoapods/p/FazeKit.svg?style=flat)](http://cocoapods.org/pods/FazeKit)
-[![Swift Version](https://img.shields.io/badge/Swift-5.0-F16D39.svg?style=flat)](https://developer.apple.com/swift)
+[![Swift Version](https://img.shields.io/badge/Swift-5.5-F16D39.svg?style=flat)](https://developer.apple.com/swift)
 
 <img src="icon_rounded_512.png" width="180">
 
@@ -56,11 +56,15 @@ dependencies: [
 
 ### CocoaPods
 
-FazeKit is also available through [CocoaPods](http://cocoapods.org). Add the following line to your Podfile:
+CocoaPods Trunk became read-only on 2 December 2026, so FazeKit 4.0 and later are not on Trunk. `pod "FazeKit"` installs 3.0.4.
+
+To use 4.0 with CocoaPods, point the pod at the git tag:
 
 ```ruby
-pod "FazeKit"
+pod 'FazeKit', :git => 'https://github.com/NextFaze/FazeKit.git', :tag => '4.0'
 ```
+
+Swift Package Manager is the recommended way to install FazeKit.
 
 ## License
 
