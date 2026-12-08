@@ -10,15 +10,15 @@ import UIKit
 
 public extension UIApplication {
     static var appVersionString: String {
-        return Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        return Bundle.main.shortVersionString
     }
     
     static var appBuildString: String {
-        return Bundle.main.object(forInfoDictionaryKey: kCFBundleVersionKey as String) as? String ?? ""
+        return Bundle.main.buildVersionString
     }
     
     static var appBuildNumber: Int {
-        return Int(self.appBuildString) ?? 0
+        return Bundle.main.buildNumber
     }
     
     static var semanticVersionString: String {
