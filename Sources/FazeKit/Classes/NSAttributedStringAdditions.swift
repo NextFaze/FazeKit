@@ -51,3 +51,20 @@ public extension Array where Element: NSAttributedString {
         return attr
     }
 }
+
+public extension NSMutableAttributedString {
+    /// Creates a string with base attributes, then adds extra attributes to the first match of each substring.
+    /// A substring that is not in the string is skipped.
+    ///
+    ///     NSMutableAttributedString(string: "Try Pro free",
+    ///                               attributes: [.font: regular],
+    ///                               subStringPairs: [("Pro", [.font: bold])])
+    convenience init(string: String, attributes: [NSAttributedString.Key: Any], subStringPairs: [(string: String, attributes: [NSAttributedString.Key: Any])]) {
+        self.init(string: string, attributes: attributes)
+        for pair in subStringPairs where !pair.string.isEmpty {
+            let range = (string as NSString).range(of: pair.string)
+            guard range.location != NSNotFound else { continue }
+            self.addAttributes(pair.attributes, range: range)
+        }
+    }
+}
