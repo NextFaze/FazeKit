@@ -50,7 +50,7 @@ Or add it to your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/NextFaze/FazeKit.git", from: "3.0.0")
+    .package(url: "https://github.com/NextFaze/FazeKit.git", from: "4.0.0")
 ]
 ```
 
