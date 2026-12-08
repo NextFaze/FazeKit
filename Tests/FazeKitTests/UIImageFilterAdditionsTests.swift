@@ -62,4 +62,64 @@ class UIImageFilterAdditionsTests: XCTestCase {
         XCTAssertNotNil(qr.cgImage)
         XCTAssertGreaterThan(qr.size.width, 0)
     }
+
+    // Runs every filter that needs no arguments, to catch a filter name or key that Core Image rejects.
+    func testFiltersWithDefaultArguments() throws {
+        let image = try self.solidImage(.orange, width: 32, height: 32)
+        let filters: [(String, (ImageFilters) -> UIImage?)] = [
+            ("bicubicScaleTransform", { $0.bicubicScaleTransform() }),
+            ("bloom", { $0.bloom() }),
+            ("bokehBlur", { $0.bokehBlur() }),
+            ("boxBlur", { $0.boxBlur() }),
+            ("colorControls", { $0.colorControls() }),
+            ("colorInvert", { $0.colorInvert() }),
+            ("colorMonochrome", { $0.colorMonochrome() }),
+            ("colorPosterize", { $0.colorPosterize() }),
+            ("comicEffect", { $0.comicEffect() }),
+            ("discBlur", { $0.discBlur() }),
+            ("edges", { $0.edges() }),
+            ("edgeWork", { $0.edgeWork() }),
+            ("exposureAdjust", { $0.exposureAdjust() }),
+            ("gammaAdjust", { $0.gammaAdjust() }),
+            ("gaussianBlur", { $0.gaussianBlur() }),
+            ("gloom", { $0.gloom() }),
+            ("heightFieldFromMask", { $0.heightFieldFromMask() }),
+            ("highlightShadowAdjust", { $0.highlightShadowAdjust() }),
+            ("hueAdjust", { $0.hueAdjust() }),
+            ("lanczosScaleTransform", { $0.lanczosScaleTransform() }),
+            ("linearToSRGBToneCurve", { $0.linearToSRGBToneCurve() }),
+            ("lineOverlay", { $0.lineOverlay() }),
+            ("maskToAlpha", { $0.maskToAlpha() }),
+            ("maximumComponent", { $0.maximumComponent() }),
+            ("medianFilter", { $0.medianFilter() }),
+            ("minimumComponent", { $0.minimumComponent() }),
+            ("morphologyGradient", { $0.morphologyGradient() }),
+            ("morphologyMaximum", { $0.morphologyMaximum() }),
+            ("morphologyMinimum", { $0.morphologyMinimum() }),
+            ("motionBlur", { $0.motionBlur() }),
+            ("noiseReduction", { $0.noiseReduction() }),
+            ("photoEffectChrome", { $0.photoEffectChrome() }),
+            ("photoEffectFade", { $0.photoEffectFade() }),
+            ("photoEffectInstant", { $0.photoEffectInstant() }),
+            ("photoEffectMono", { $0.photoEffectMono() }),
+            ("photoEffectNoir", { $0.photoEffectNoir() }),
+            ("photoEffectProcess", { $0.photoEffectProcess() }),
+            ("photoEffectTonal", { $0.photoEffectTonal() }),
+            ("photoEffectTransfer", { $0.photoEffectTransfer() }),
+            ("sepiaTone", { $0.sepiaTone() }),
+            ("sharpenLuminance", { $0.sharpenLuminance() }),
+            ("srgbToneCurveToLinear", { $0.srgbToneCurveToLinear() }),
+            ("straightenFilter", { $0.straightenFilter() }),
+            ("thermal", { $0.thermal() }),
+            ("unsharpMask", { $0.unsharpMask() }),
+            ("vibrance", { $0.vibrance() }),
+            ("vignette", { $0.vignette() }),
+            ("xray", { $0.xray() }),
+        ]
+        for (name, filter) in filters {
+            let output = filter(image.filters)
+            XCTAssertNotNil(output, "🔥 \(name) returned nil")
+            XCTAssertNotNil(output?.cgImage, "🔥 \(name) is not CGImage-backed")
+        }
+    }
 }

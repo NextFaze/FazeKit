@@ -46,16 +46,17 @@ public struct ResourceUtils {
         return FileType(extension: ext)
     }
     
-    public static func fileExistsInMainBundle(_ filename: String, ofType fileExtension: String) -> Bool {
-        return Bundle.main.path(forResource: filename, ofType: fileExtension) != nil
+    public static func fileExistsInMainBundle(_ filename: String, ofType fileExtension: String, bundle: Bundle = .main) -> Bool {
+        return bundle.path(forResource: filename, ofType: fileExtension) != nil
     }
     
-    public static func arrayFromFile(_ filename: String) -> [String]? {
+    /// The lines of a UTF-8 text file in a bundle, or nil when the file is missing or cannot be read.
+    public static func arrayFromFile(_ filename: String, bundle: Bundle = .main) -> [String]? {
         let shortened = (filename as NSString).deletingPathExtension
         let fileExtension = (filename as NSString).pathExtension
-        guard let path = Bundle.main.path(forResource: shortened, ofType: fileExtension) else { return nil }
+        guard let path = bundle.path(forResource: shortened, ofType: fileExtension) else { return nil }
         do {
-            let contents = try String(contentsOfFile: path)
+            let contents = try String(contentsOfFile: path, encoding: .utf8)
             return contents.components(separatedBy: "\n")
         } catch {
             print(error)
