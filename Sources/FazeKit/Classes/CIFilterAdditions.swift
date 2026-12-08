@@ -3954,9 +3954,26 @@ public extension CIFilter {
     }
 }
 
+private let renderContext = CIContext()
+
 extension CIFilter {
+    /// The output rendered to a CGImage-backed UIImage, so it works with UIImageView and with
+    /// CGImage-based code. An output with an infinite extent cannot be rendered, so it stays CIImage-backed.
     var outputUIImage: UIImage? {
         guard let outputImage = self.outputImage else { return nil }
-        return UIImage(ciImage: outputImage)
+        return CIFilter.render(outputImage)
+    }
+    
+    /// The output cropped to a rectangle at the origin, then rendered.
+    func outputUIImage(croppedTo size: CGSize) -> UIImage? {
+        guard let outputImage = self.outputImage else { return nil }
+        return CIFilter.render(outputImage.cropped(to: CGRect(origin: .zero, size: size)))
+    }
+    
+    private static func render(_ image: CIImage) -> UIImage? {
+        let extent = image.extent
+        guard !extent.isInfinite else { return UIImage(ciImage: image) }
+        guard !extent.isEmpty, let cgImage = renderContext.createCGImage(image, from: extent) else { return nil }
+        return UIImage(cgImage: cgImage)
     }
 }
